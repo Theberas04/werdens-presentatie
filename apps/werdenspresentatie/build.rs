@@ -52,7 +52,7 @@ fn main() {
     res.set_icon(build_channel::windows_icon_path(nightly))
         .set("ProductName", if nightly { "Werdens Presentatie Nightly" } else { "Werdens Presentatie" })
         .set("FileDescription", if nightly { "Werdens Presentatie Nightly presentations" } else { "Werdens Presentatie presentations" })
-        .set("CompanyName", "Learning Machines LLC")
+        .set("CompanyName", "Werdens Media")
         .set("LegalCopyright", "Copyright (c) the Werdens Presentatie authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "werdenspresentatie.exe")
         .set("InternalName", "werdenspresentatie");
