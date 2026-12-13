@@ -1,15 +1,15 @@
-//! Agents in the open window: the CLI's side of the ArtCraft Launcher's switch.
+//! Agents in the open window: the CLI's side of the Werdens Media Launcher's switch.
 //!
-//! While the launcher's *Settings › AI agents* switch names DeckCraft (behind the suite's `AI-MCP`
+//! While the launcher's *Settings › AI agents* switch names Werdens Presentatie (behind the suite's `AI-MCP`
 //! flag), the desktop app serves its control channel on loopback and publishes where in its
-//! settings folder (`craft::automation::agents::AgentLink`, `deckcraft_ui_egui::agents`). Plain
-//! `deckcraft-cli mcp` reads that file on every tool call ([`LiveBackend`], over the shared
+//! settings folder (`craft::automation::agents::AgentLink`, `werdenspresentatie_ui_egui::agents`). Plain
+//! `werdenspresentatie-cli mcp` reads that file on every tool call ([`LiveBackend`], over the shared
 //! `craft::automation::agents::Live`), so an MCP client's configuration holds no port and no token,
 //! and the app may start, quit or move to another port while the client stays connected. Adding
-//! DeckCraft to MCP clients is the launcher's job (one entry for every Craft app); DeckCraft
+//! Werdens Presentatie to MCP clients is the launcher's job (one entry for every Craft app); Werdens Presentatie
 //! writes no client configuration.
 //!
-//! What is DeckCraft's here: its launcher id, its window client ([`Window`], which makes the app
+//! What is Werdens Presentatie's here: its launcher id, its window client ([`Window`], which makes the app
 //! prove it holds the token before the client proves it holds it too) and its headless session
 //! ([`Headless`] with the agent folders as automation roots).
 
@@ -25,22 +25,22 @@ use craft::automation::agents::{self as shared, AgentSettings, Consent, Headless
 use craft::automation::client::{CALL_TIMEOUT, CONNECT_TIMEOUT, MAX_REPLY_BYTES};
 use craft::automation::security::{self, ProofRole};
 use craft::control::agents::{AgentFolders, folders_answer};
-use deckcraft_engine::file_access::AutomationRoots;
+use werdenspresentatie_engine::file_access::AutomationRoots;
 use serde_json::{Value, json};
 
 use crate::backend::Backend;
 use crate::headless::Headless;
 
-/// The id the ArtCraft Launcher's app list names DeckCraft by (its catalog id).
-pub const LAUNCHER_APP_ID: &str = "deckcraft";
-/// The app's name in messages and its default agent folder (`Documents/ArtCraft/Agents/DeckCraft`).
-pub const APP_NAME: &str = "DeckCraft";
+/// The id the Werdens Media Launcher's app list names Werdens Presentatie by (its catalog id).
+pub const LAUNCHER_APP_ID: &str = "werdenspresentatie";
+/// The app's name in messages and its default agent folder (`Documents/Werdens Media/Agents/Werdens Presentatie`).
+pub const APP_NAME: &str = "Werdens Presentatie";
 /// The desktop app's file name beside the CLI (without `.exe`).
-pub const APP_EXE: &str = "deckcraft";
+pub const APP_EXE: &str = "werdenspresentatie";
 pub use crate::headless::{FOLDERS_METHOD, NEEDS_WINDOW};
 
-/// Whether the person lets agents use DeckCraft now: with the suite's `AI-MCP` flag, the
-/// launcher's switch. DeckCraft had no agent consent of its own before the switch, so without the
+/// Whether the person lets agents use Werdens Presentatie now: with the suite's `AI-MCP` flag, the
+/// launcher's switch. Werdens Presentatie had no agent consent of its own before the switch, so without the
 /// flag agents get a session without a window.
 pub fn allowed_now() -> bool {
     shared::agents_allowed(shared::mcp_flag(), shared::launcher_allows(LAUNCHER_APP_ID), false)
@@ -87,10 +87,10 @@ impl Window {
             return Err(format!("{} answered the challenge without a proof; the agent token was not used", self.addr));
         };
         if !security::proof_matches(&self.token, ProofRole::Server, &client_nonce, &server_nonce, &server_proof) {
-            return Err(format!("{} could not prove it holds DeckCraft's agent token; nothing was sent to it", self.addr));
+            return Err(format!("{} could not prove it holds Werdens Presentatie's agent token; nothing was sent to it", self.addr));
         }
         let proof = security::handshake_proof(&self.token, ProofRole::Client, &client_nonce, &server_nonce).map_err(|e| e.to_string())?;
-        round_trip(&mut conn, 0, security::AUTH_METHOD, json!({"proof": proof}))?.map_err(|e| format!("DeckCraft refused the agent token: {e}"))?;
+        round_trip(&mut conn, 0, security::AUTH_METHOD, json!({"proof": proof}))?.map_err(|e| format!("Werdens Presentatie refused the agent token: {e}"))?;
         self.conn = Some(conn);
         Ok(())
     }
@@ -152,7 +152,7 @@ fn read_line(reader: &mut BufReader<TcpStream>, deadline: Instant) -> Result<Vec
 impl Backend for Window {
     fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
         if self.conn.is_none() {
-            self.connect().map_err(|e| format!("the DeckCraft window is not reachable: {e}; `{method}`: nothing was sent"))?;
+            self.connect().map_err(|e| format!("the Werdens Presentatie window is not reachable: {e}; `{method}`: nothing was sent"))?;
         }
         let id = self.next_id;
         self.next_id = self.next_id.wrapping_add(1).max(1);
@@ -163,7 +163,7 @@ impl Backend for Window {
             Err(e) => {
                 self.conn = None;
                 Err(format!(
-                    "lost the connection to the DeckCraft window ({e}); `{method}` may or may not have run: check the document before retrying"
+                    "lost the connection to the Werdens Presentatie window ({e}); `{method}` may or may not have run: check the document before retrying"
                 ))
             }
         }
@@ -174,7 +174,7 @@ impl Backend for Window {
     }
 
     fn describe(&self) -> String {
-        format!("the open DeckCraft window ({})", self.addr)
+        format!("the open Werdens Presentatie window ({})", self.addr)
     }
 }
 
@@ -187,7 +187,7 @@ type SharedHeadless = Rc<RefCell<Headless>>;
 /// Makes each new headless session from its automation roots.
 pub type HeadlessMaker = Box<dyn Fn(Option<Arc<AutomationRoots>>) -> Headless + Send + Sync>;
 
-/// What plain `deckcraft-cli mcp` needs to find the window.
+/// What plain `werdenspresentatie-cli mcp` needs to find the window.
 pub struct LiveConfig {
     /// The app's settings folder: connection file, token file and agent settings.
     pub config_dir: PathBuf,
@@ -223,7 +223,7 @@ impl LiveConfig {
     }
 }
 
-/// Plain `deckcraft-cli mcp`: every call goes to the open window while the person lets agents use
+/// Plain `werdenspresentatie-cli mcp`: every call goes to the open window while the person lets agents use
 /// it, otherwise to a headless session; a closed app follows the closed-app choice. The lookup is
 /// the shared `craft::automation::agents::Live`; a session that went headless stays headless.
 pub struct LiveBackend {
@@ -283,7 +283,7 @@ impl Backend for LiveBackend {
     }
 
     fn describe(&self) -> String {
-        "the open DeckCraft window while AI agents may use it (ArtCraft Launcher › Settings › AI agents), otherwise a session without a window".into()
+        "the open Werdens Presentatie window while AI agents may use it (Werdens Media Launcher › Settings › AI agents), otherwise a session without a window".into()
     }
 }
 

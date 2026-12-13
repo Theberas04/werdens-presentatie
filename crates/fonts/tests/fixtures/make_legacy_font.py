@@ -1,10 +1,10 @@
-"""Build the legacy-name test font: DeckCraft Legacy Semibold (contributor-original, CC0-1.0).
+"""Build the legacy-name test font: Werdens Presentatie Legacy Semibold (contributor-original, CC0-1.0).
 
 Usage: python make_legacy_font.py legacy-semibold.ttf legacy-regular.ttf  (needs fontTools)
 
-legacy-semibold.ttf: typographic family "DeckCraft Legacy", style "Semibold" (name IDs 16/17,
-weight 600); Windows family "DeckCraft Legacy Semibold", style "Regular" (name IDs 1/2), as fonts
-like Segoe UI Semibold are named. legacy-regular.ttf: the family's Regular ("DeckCraft Legacy",
+legacy-semibold.ttf: typographic family "Werdens Presentatie Legacy", style "Semibold" (name IDs 16/17,
+weight 600); Windows family "Werdens Presentatie Legacy Semibold", style "Regular" (name IDs 1/2), as fonts
+like Segoe UI Semibold are named. legacy-regular.ttf: the family's Regular ("Werdens Presentatie Legacy",
 "Regular", weight 400), named only by IDs 1/2 as Segoe UI's regular file is. Glyphs: .notdef and
 a square for "A".
 """
@@ -38,18 +38,18 @@ def build(path, names, weight):
 
 
 build(sys.argv[1], {
-    "familyName": "DeckCraft Legacy Semibold",
+    "familyName": "Werdens Presentatie Legacy Semibold",
     "styleName": "Regular",
-    "typographicFamily": "DeckCraft Legacy",
+    "typographicFamily": "Werdens Presentatie Legacy",
     "typographicSubfamily": "Semibold",
-    "uniqueFontIdentifier": "DeckCraft Legacy Semibold",
-    "fullName": "DeckCraft Legacy Semibold",
-    "psName": "DeckCraftLegacy-Semibold",
+    "uniqueFontIdentifier": "Werdens Presentatie Legacy Semibold",
+    "fullName": "Werdens Presentatie Legacy Semibold",
+    "psName": "Werdens PresentatieLegacy-Semibold",
 }, 600)
 build(sys.argv[2], {
-    "familyName": "DeckCraft Legacy",
+    "familyName": "Werdens Presentatie Legacy",
     "styleName": "Regular",
-    "uniqueFontIdentifier": "DeckCraft Legacy Regular",
-    "fullName": "DeckCraft Legacy",
-    "psName": "DeckCraftLegacy-Regular",
+    "uniqueFontIdentifier": "Werdens Presentatie Legacy Regular",
+    "fullName": "Werdens Presentatie Legacy",
+    "psName": "Werdens PresentatieLegacy-Regular",
 }, 400)

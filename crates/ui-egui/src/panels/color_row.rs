@@ -9,7 +9,7 @@ use craft::ui::form::Field;
 use craft::ui::popover::Popover;
 use craft::ui::primitives::IconSpec;
 use craft::ui::runtime::env::{Env, Label, Word};
-use deckcraft_model::ColorRef;
+use werdenspresentatie_model::ColorRef;
 use egui::Ui;
 
 use crate::SlideApp;

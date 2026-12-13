@@ -1,9 +1,9 @@
 [package]
-name = "deckcraft-pptx"
+name = "werdenspresentatie-pptx"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "DeckCraft PPTX: Office Open XML (PresentationML/DrawingML) import and export, written from the public ECMA-376 standard"
+description = "Werdens Presentatie PPTX: Office Open XML (PresentationML/DrawingML) import and export, written from the public ECMA-376 standard"
 
 [lints]
 workspace = true
@@ -14,16 +14,16 @@ craft-opc.workspace = true
 craft-xml.workspace = true
 craft-cfb.workspace = true
 craft-drawingml.workspace = true
-deckcraft-model = { workspace = true }
-deckcraft-geom = { workspace = true }
-deckcraft-color = { workspace = true }
+werdenspresentatie-model = { workspace = true }
+werdenspresentatie-geom = { workspace = true }
+werdenspresentatie-color = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
-deckcraft-engine = { workspace = true }
+werdenspresentatie-engine = { workspace = true }
 serde_json = { workspace = true }
-deckcraft-color = { workspace = true }
-deckcraft-geom = { workspace = true }
+werdenspresentatie-color = { workspace = true }
+werdenspresentatie-geom = { workspace = true }
 image = { workspace = true }
 quick-xml = { workspace = true }
 zip = { workspace = true }

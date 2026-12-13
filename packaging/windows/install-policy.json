@@ -1,80 +1,80 @@
 {
-  "id": "deckcraft",
-  "name": "DeckCraft",
+  "id": "werdenspresentatie",
+  "name": "Werdens Presentatie",
   "upgradeCode": "6F9C69E7-7825-40D2-BF26-C274DA676425",
   "sources": [
-    "deckcraft.wxs"
+    "werdenspresentatie.wxs"
   ],
-  "icon": "assets/app-icon/deckcraft.ico",
+  "icon": "assets/app-icon/werdenspresentatie.ico",
   "localization": [],
   "extensions": [
     "UI"
   ],
   "payloads": [
     "NOTICE",
-    "deckcraft-cli.exe",
-    "deckcraft.exe"
+    "werdenspresentatie-cli.exe",
+    "werdenspresentatie.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe",
       "FriendlyAppName",
-      "DeckCraft"
+      "Werdens Presentatie"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe\\shell\\open\\command",
       "",
-      "\"[#DeckcraftExe]\" \"%1\""
+      "\"[#WerdenspresentatieExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
-      ".deckcraft",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe\\SupportedTypes",
+      ".werdenspresentatie",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe\\SupportedTypes",
       ".pptx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe\\SupportedTypes",
       ".potx",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\deckcraft.exe\\SupportedTypes",
+      "Software\\Classes\\Applications\\werdenspresentatie.exe\\SupportedTypes",
       ".ppsx",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.pptx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Werdens Presentatie.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.potx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Werdens Presentatie.Presentation",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.ppsx\\OpenWithProgids",
-      "DeckCraft.Presentation",
+      "Werdens Presentatie.Presentation",
       ""
     ],
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\deckcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\werdenspresentatie.exe",
       "",
-      "[#DeckcraftExe]"
+      "[#WerdenspresentatieExe]"
     ]
   ],
   "mode": "dualScope"

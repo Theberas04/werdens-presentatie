@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression checks for DeckCraft nightly workflow and policy contracts."""
+"""Local regression checks for Werdens Presentatie nightly workflow and policy contracts."""
 import copy
 import json
 from pathlib import Path
@@ -13,7 +13,7 @@ INSTALLED_POLICY = ROOT / ".github/nightly-signing-policy.json"
 SIGNER_BRANCH = "nightly-signer"
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64")
-# The pinned shared registry enables Windows, Linux and macOS for DeckCraft.
+# The pinned shared registry enables Windows, Linux and macOS for Werdens Presentatie.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -27,7 +27,7 @@ NIGHTLY_TRUST = {
     "macos-aarch64": ("apple_team_id", "DJ6XS33FX8"),
 }
 
-# Mirrors the storytold release-managers team (id 19837241) minus echelon-robot.
+# Mirrors the Theberas04 release-managers team (id 19837241) minus echelon-robot.
 # Update by PR, in the caller and the policy, when the team changes.
 RELEASE_MANAGERS = ["bflatastic", "dylanmtaylor", "echelon", "FredApps", "skylartaylor"]
 
@@ -48,7 +48,7 @@ def assert_nightly_serialization(source):
         if row is None or row[1] in values:
             raise ValueError("malformed or duplicate nightly concurrency entry")
         values[row[1]] = row[2].rstrip()
-    if values != {"group": "deckcraft-nightly-release", "cancel-in-progress": "false"}:
+    if values != {"group": "werdenspresentatie-nightly-release", "cancel-in-progress": "false"}:
         raise ValueError("nightly serialization must use its stable group and no cancellation")
 
 
@@ -212,7 +212,7 @@ class TrustedSourcePreparation(unittest.TestCase):
                          "nightly schedule must stay pinned to 01:00 UTC")
         producer_name = re.findall(r"(?m)^name: (.+)$", producer)
         dispatch = (ROOT / ".github/workflows/nightly-dispatch.yml").read_text()
-        self.assertEqual(producer_name, ["DeckCraft unsigned nightly"])
+        self.assertEqual(producer_name, ["Werdens Presentatie unsigned nightly"])
         self.assertIn(f"    workflows: [{producer_name[0]}]\n", dispatch)
         self.assertIn("    types: [completed]\n", dispatch)
         self.assertIn("    branches: [main]\n", dispatch)
@@ -223,7 +223,7 @@ class TrustedSourcePreparation(unittest.TestCase):
         self.assertIn("\npermissions: {}\n", dispatch)
         self.assertNotRegex(dispatch, r"(?m)^\s*(?:-\s*)?uses:")
         self.assertIn(f"'ref': 'refs/heads/{SIGNER_BRANCH}'", dispatch)
-        self.assertIn("https://api.github.com/repos/storytold/deckcraft/actions/workflows/nightly-sign.yml/dispatches",
+        self.assertIn("https://api.github.com/repos/Theberas04/werdenspresentatie/actions/workflows/nightly-sign.yml/dispatches",
                       dispatch)
         self.assertIn("require(producer.get('event') == 'schedule'", dispatch)
         self.assertIn("require(type(attempt) is int and attempt == 1", dispatch)
@@ -247,8 +247,8 @@ class TrustedSourcePreparation(unittest.TestCase):
             ("cancel-in-progress: false", "cancel-in-progress: true"),
             ("cancel-in-progress: false", "cancel-in-progress: ${{ github.event_name == 'push' }}"),
             ("cancel-in-progress: false\n", ""),
-            ("group: deckcraft-nightly-release", "group: ${{ github.run_id }}"),
-            ("group: deckcraft-nightly-release", "group: release-${{ github.ref }}"),
+            ("group: werdenspresentatie-nightly-release", "group: ${{ github.run_id }}"),
+            ("group: werdenspresentatie-nightly-release", "group: release-${{ github.ref }}"),
             ("concurrency:\n", "concurrency: ${{ github.run_id }}\n"),
             ("concurrency:\n", "  concurrency:\n"),
         ):
@@ -326,12 +326,12 @@ class NightlyEnabledCallers(unittest.TestCase):
     """Producer and signer run only in their exact context, for the reviewed manual actor."""
 
     GUARDS = {
-        "nightly.yml": "github.repository == 'storytold/deckcraft' && github.ref == 'refs/heads/main' && "
+        "nightly.yml": "github.repository == 'Theberas04/werdenspresentatie' && github.ref == 'refs/heads/main' && "
                        "github.ref_type == 'branch' && (github.event_name == 'schedule' || "
                        "github.event_name == 'workflow_dispatch')",
-        "nightly-sign.yml": "github.repository == 'storytold/deckcraft' && github.event_name == 'workflow_dispatch' && "
+        "nightly-sign.yml": "github.repository == 'Theberas04/werdenspresentatie' && github.event_name == 'workflow_dispatch' && "
                             "github.ref == 'refs/heads/" + SIGNER_BRANCH + "' && github.ref_type == 'branch'",
-        "nightly-dispatch.yml": "github.repository == 'storytold/deckcraft' && github.event_name == 'workflow_run'",
+        "nightly-dispatch.yml": "github.repository == 'Theberas04/werdenspresentatie' && github.event_name == 'workflow_run'",
     }
 
     def test_enabled_jobs_keep_exact_context_guards(self):
@@ -385,7 +385,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
                     "max_artifact_bytes", "platforms"}
         self.assertEqual(set(self.policy), expected)
         self.assertEqual(self.policy["schema"], "craft-nightly-release-policy/v3")
-        self.assertEqual(self.policy["repository"], "storytold/deckcraft")
+        self.assertEqual(self.policy["repository"], "Theberas04/werdenspresentatie")
         self.assertEqual(self.policy["release_branch"], SIGNER_BRANCH, "the signer runs on its dedicated branch")
         # Both read from the GitHub API (the repository and nightly.yml's registration on main).
         for key in ("repository_id", "producer_workflow_id"):
@@ -428,7 +428,7 @@ class NightlyInstalledPolicy(unittest.TestCase):
         candidate = self.policy["candidate_policy"]
         self.assertEqual(set(candidate), {"schema", "epoch", "repository", "branch", "required_workflows", "sonar"})
         self.assertEqual(candidate["schema"], "craft-nightly-candidate-policy/v3")
-        self.assertEqual((candidate["repository"], candidate["branch"]), ("storytold/deckcraft", "main"))
+        self.assertEqual((candidate["repository"], candidate["branch"]), ("Theberas04/werdenspresentatie", "main"))
         self.assertTrue(isinstance(candidate["epoch"], str) and 0 < len(candidate["epoch"]) <= 128)
         rows = candidate["required_workflows"]
         self.assertTrue(rows)

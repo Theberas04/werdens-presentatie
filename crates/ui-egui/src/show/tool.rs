@@ -7,8 +7,8 @@ use craft::keymap::Mods;
 use craft::ui::canvas::{CanvasTool, NavigationOptions, ToolAction, ToolContext, ToolKey, ToolPath, ToolPointer, TurnAxis, wheel_turn};
 use craft::ui::primitives::{DataStrokeWidth, DataWidth, Draw, HAlign, PaintShape, TextRun, Wrap};
 use craft::ui::style::{DataColor, Ink, StateSet, TypeRole};
-use deckcraft_anim::ShowAction;
-use deckcraft_model::Presentation;
+use werdenspresentatie_anim::ShowAction;
+use werdenspresentatie_model::Presentation;
 use egui::{Color32, CornerRadius, Rect, pos2, vec2};
 use std::sync::Arc;
 
@@ -377,7 +377,7 @@ const LASER_DOT_RADIUS: f32 = 5.5;
 const LASER_HALO_ALPHA: u8 = 70;
 
 /// The document's pen or laser colour as an egui colour.
-fn data_color(c: deckcraft_color::Rgba) -> Color32 {
+fn data_color(c: werdenspresentatie_color::Rgba) -> Color32 {
     Color32::from_rgba_unmultiplied(c.r, c.g, c.b, c.a)
 }
 

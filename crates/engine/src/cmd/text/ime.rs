@@ -238,18 +238,18 @@ pub(super) fn commit(s: &mut Session, p: &Value) -> Result<Value> {
 /// text as laid out on the current slide: where spelling squiggles go.
 pub fn range_underlines(
     st: &DocState,
-    id: deckcraft_model::ShapeId,
+    id: werdenspresentatie_model::ShapeId,
     ranges: &[(usize, usize, usize)],
-) -> Vec<(deckcraft_geom::Point, deckcraft_geom::Point)> {
+) -> Vec<(werdenspresentatie_geom::Point, werdenspresentatie_geom::Point)> {
     let Some(sh) = st.shape(id) else { return vec![] };
     let Some(l) = layout_for(st, &TextSel { shape: id, ..Default::default() }) else { return vec![] };
     let x = xfrm_of(&st.doc, &st.selection, sh);
-    let tr = deckcraft_render::shape_geometry(sh, x.w, x.h).text_rect;
-    let m = deckcraft_render::text_transform(x.affine(), tr, l.rotation);
+    let tr = werdenspresentatie_render::shape_geometry(sh, x.w, x.h).text_rect;
+    let m = werdenspresentatie_render::text_transform(x.affine(), tr, l.rotation);
     let mut out = vec![];
     for &(para, a, b) in ranges {
-        for (x0, x1, y) in l.composition_underlines(deckcraft_text::Pos { para, ch: a }, deckcraft_text::Pos { para, ch: b }) {
-            out.push((m * deckcraft_geom::Point::new(x0, y), m * deckcraft_geom::Point::new(x1, y)));
+        for (x0, x1, y) in l.composition_underlines(werdenspresentatie_text::Pos { para, ch: a }, werdenspresentatie_text::Pos { para, ch: b }) {
+            out.push((m * werdenspresentatie_geom::Point::new(x0, y), m * werdenspresentatie_geom::Point::new(x1, y)));
         }
     }
     out
@@ -258,32 +258,32 @@ pub fn range_underlines(
 /// Like [`range_underlines`], for the text of table `id`'s cell at `row`, `col`.
 pub fn cell_range_underlines(
     st: &DocState,
-    id: deckcraft_model::ShapeId,
+    id: werdenspresentatie_model::ShapeId,
     row: usize,
     col: usize,
     ranges: &[(usize, usize, usize)],
-) -> Vec<(deckcraft_geom::Point, deckcraft_geom::Point)> {
+) -> Vec<(werdenspresentatie_geom::Point, werdenspresentatie_geom::Point)> {
     let Some(sh) = st.shape(id) else { return vec![] };
-    let deckcraft_model::ShapeKind::Table(tb) = &sh.kind else { return vec![] };
+    let werdenspresentatie_model::ShapeKind::Table(tb) = &sh.kind else { return vec![] };
     let (Some(cell), Some(ctx)) = (tb.cell(row, col), ctx_for(&st.doc, &st.selection)) else { return vec![] };
     let heights = crate::cmd::table_drawn_heights(&st.doc, &st.selection, tb);
-    let Some(rect) = deckcraft_render::table_cell_rects(tb, &heights).into_iter().find(|(r, c, _)| *r == row && *c == col).map(|(_, _, r)| r) else {
+    let Some(rect) = werdenspresentatie_render::table_cell_rects(tb, &heights).into_iter().find(|(r, c, _)| *r == row && *c == col).map(|(_, _, r)| r) else {
         return vec![];
     };
-    let body = deckcraft_render::table_cell_body(&ctx, tb, row, col, cell);
-    let tmp = deckcraft_model::Shape::table_cell(body.clone());
-    let l = deckcraft_text::layout(
+    let body = werdenspresentatie_render::table_cell_body(&ctx, tb, row, col, cell);
+    let tmp = werdenspresentatie_model::Shape::table_cell(body.clone());
+    let l = werdenspresentatie_text::layout(
         &ctx,
         &tmp,
         &body,
-        &deckcraft_text::Opts { rect, fields: &deckcraft_text::NoFields, prompt_color: None, no_shrink: false },
+        &werdenspresentatie_text::Opts { rect, fields: &werdenspresentatie_text::NoFields, prompt_color: None, no_shrink: false },
     );
     let x = xfrm_of(&st.doc, &st.selection, sh);
-    let m = deckcraft_render::text_transform(x.affine(), rect, l.rotation);
+    let m = werdenspresentatie_render::text_transform(x.affine(), rect, l.rotation);
     let mut out = vec![];
     for &(para, a, b) in ranges {
-        for (x0, x1, y) in l.composition_underlines(deckcraft_text::Pos { para, ch: a }, deckcraft_text::Pos { para, ch: b }) {
-            out.push((m * deckcraft_geom::Point::new(x0, y), m * deckcraft_geom::Point::new(x1, y)));
+        for (x0, x1, y) in l.composition_underlines(werdenspresentatie_text::Pos { para, ch: a }, werdenspresentatie_text::Pos { para, ch: b }) {
+            out.push((m * werdenspresentatie_geom::Point::new(x0, y), m * werdenspresentatie_geom::Point::new(x1, y)));
         }
     }
     out
@@ -355,8 +355,8 @@ mod ime_surrounding_tests {
 
     /// Test helper: return the identified shape's text, or an empty string when it is gone.
     fn text(s: &Session, id: u64) -> String {
-        let id = deckcraft_model::ShapeId(u32::try_from(id).unwrap());
-        s.doc().unwrap().shape(id).and_then(|sh| sh.text.as_ref()).map(deckcraft_model::text::TextBody::text).unwrap_or_default()
+        let id = werdenspresentatie_model::ShapeId(u32::try_from(id).unwrap());
+        s.doc().unwrap().shape(id).and_then(|sh| sh.text.as_ref()).map(werdenspresentatie_model::text::TextBody::text).unwrap_or_default()
     }
 
     /// Test helper: set an in-paragraph text selection through the engine command path.

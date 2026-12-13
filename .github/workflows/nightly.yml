@@ -1,4 +1,4 @@
-name: DeckCraft unsigned nightly
+name: Werdens Presentatie unsigned nightly
 
 # Runs on the reviewed nightly schedule (01:00 UTC) and for supervised manual runs
 # by the reviewed manual actors. Completed scheduled runs are forwarded by nightly-dispatch.yml.
@@ -14,7 +14,7 @@ jobs:
   unsigned:
     # Actual context guards only; no inherited/platform secrets.
     if: >-
-      github.repository == 'storytold/deckcraft' &&
+      github.repository == 'Theberas04/werdenspresentatie' &&
       github.ref == 'refs/heads/main' && github.ref_type == 'branch' &&
       (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     # Maximum for the reusable workflow. Its compiler narrows to contents/actions read;
@@ -27,7 +27,7 @@ jobs:
     uses: storytold/craft-common-actions/.github/workflows/nightly-unsigned.yml@main
     with:
       tooling-revision: main
-      app-name: deckcraft
+      app-name: werdenspresentatie
       manual-actors: '["bflatastic","dylanmtaylor","echelon","FredApps","skylartaylor"]'
       craft-fonts-ref: 37827adc41fd165f9a9234ac40f94dbad353aa69
       # One producer run builds every listed platform for one all-or-nothing release. The pin is the

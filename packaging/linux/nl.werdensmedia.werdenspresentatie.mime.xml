@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-werdenspresentatie">
+    <comment>Werdens Presentatie presentation</comment>
+    <sub-class-of type="application/zip"/>
+    <glob pattern="*.werdenspresentatie"/>
+    <icon name="nl.werdensmedia.werdenspresentatie"/>
+  </mime-type>
+</mime-info>

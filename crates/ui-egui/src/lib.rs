@@ -1,4 +1,4 @@
-//! DeckCraft's presentation frontend over the engine and Craft's window shell.
+//! Werdens Presentatie's presentation frontend over the engine and Craft's window shell.
 //!
 //! Ribbon actions, shortcuts, the palette and automation share [`SlideApp::run`].
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -12,15 +12,24 @@ macro_rules! tl {
     };
 }
 
-/// DeckCraft's identity for the update prompt and installed application menu.
+/// Werdens Presentatie's identity for the update prompt and the installed application menu.
+/// Werdens Media declares its own app here instead of borrowing a suite constant from the
+/// external craft-libs, which only knows the upstream apps.
 #[cfg(not(target_arch = "wasm32"))]
 pub const UPDATE_APP: craft::update::app::App = craft::update::app::App {
-    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.deckcraft.png")),
-    accent: Some([0xf0, 0x7a, 0x1e]),
-    ..craft::update::suite::DECKCRAFT
+    id: "werdenspresentatie",
+    name: "Werdens Presentatie",
+    tagline: "Presentaties en diavoorstellingen",
+    repo: "Theberas04/werdens-presentatie",
+    former_ids: &[],
+    former_names: &[],
+    icon_png: Some(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/nl.werdensmedia.werdenspresentatie.png")),
+    accent: Some([0x41, 0xdb, 0xe9]),
+    developer: "Werdens Media",
+    bundle_id_override: Some("nl.werdensmedia.werdenspresentatie"),
 };
 
-/// Agents in the open window through the ArtCraft Launcher's switch (desktop).
+/// Agents in the open window through the Werdens Media Launcher's switch (desktop).
 #[cfg(not(target_arch = "wasm32"))]
 pub mod agents;
 pub mod backstage;
@@ -62,8 +71,8 @@ mod state;
 
 use std::collections::HashMap;
 
-use deckcraft_engine::{Session, Target, UiRequest};
-use deckcraft_model::{LayoutId, MasterId, SlideId};
+use werdenspresentatie_engine::{Session, Target, UiRequest};
+use werdenspresentatie_model::{LayoutId, MasterId, SlideId};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -114,7 +123,7 @@ struct AnimPreview {
     from: f64,
     elapsed: f64,
     held: Option<f64>,
-    timeline: deckcraft_anim::Timeline,
+    timeline: werdenspresentatie_anim::Timeline,
 }
 
 /// The app identity to which the runtime's injected input belongs.
@@ -148,11 +157,11 @@ pub struct SlideApp {
     control: Option<craft::automation::control::ControlChannel>,
     /// The folders the control channel's requests may read and write: the agent folders while the
     /// channel is the agents link's ([`agents`]), `None` (anywhere) for `--control`.
-    control_roots: Option<std::sync::Arc<deckcraft_engine::file_access::AutomationRoots>>,
+    control_roots: Option<std::sync::Arc<werdenspresentatie_engine::file_access::AutomationRoots>>,
     /// The agent folders kept in force while input an agent queued is still to be handled: the
     /// commands its keys and clicks fire run in later passes ([`SlideApp::agent_scope`]).
     agent_input: Option<app::AgentInput>,
-    /// The agents link while the ArtCraft Launcher's switch may let agents in ([`SlideApp::with_agents`]).
+    /// The agents link while the Werdens Media Launcher's switch may let agents in ([`SlideApp::with_agents`]).
     #[cfg(not(target_arch = "wasm32"))]
     agents: Option<Box<agents::Agents>>,
     autosave: Option<craft::platform::autosave::Autosave>,
@@ -190,7 +199,7 @@ pub struct SlideApp {
     /// Slide zoom insertion's pending choices.
     pub(crate) insert_zoom: ribbon::ZoomPick,
     /// Shape corner adjustments awaiting their command gesture.
-    pub(crate) smooth_corners: HashMap<deckcraft_model::ShapeId, (f64, f64)>,
+    pub(crate) smooth_corners: HashMap<werdenspresentatie_model::ShapeId, (f64, f64)>,
     /// Answers to colour menus' host requests.
     pub host_answers: Vec<craft::ui::runtime::requests::HostAnswer>,
     /// The open icon sheet's filter.
@@ -255,7 +264,7 @@ pub struct SlideApp {
     updates_rt: updates_ui::Runtime,
     /// Selection pane: folded groups and the Shift-run anchor.
     pub selpane: selpane::State,
-    pub(crate) align_to: Option<(Vec<deckcraft_model::ShapeId>, bool)>,
+    pub(crate) align_to: Option<(Vec<werdenspresentatie_model::ShapeId>, bool)>,
     /// The second document window, while open.
     pub doc_window: Option<doc_window::DocWindow>,
     /// Slide Sorter's folded sections and inline editing state.

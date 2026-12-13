@@ -1,10 +1,10 @@
-use deckcraft_fonts::FontDb;
-use deckcraft_geom::Rect;
-use deckcraft_model::defaults;
-use deckcraft_model::resolve::Ctx;
-use deckcraft_model::text::{Bullet, TextBody};
-use deckcraft_model::{LayoutType, Presentation, Xfrm};
-use deckcraft_text::{GlyphRun, NoFields, Opts, layout};
+use werdenspresentatie_fonts::FontDb;
+use werdenspresentatie_geom::Rect;
+use werdenspresentatie_model::defaults;
+use werdenspresentatie_model::resolve::Ctx;
+use werdenspresentatie_model::text::{Bullet, TextBody};
+use werdenspresentatie_model::{LayoutType, Presentation, Xfrm};
+use werdenspresentatie_text::{GlyphRun, NoFields, Opts, layout};
 
 fn lay_sym(text: &str, sym: &str) -> Vec<GlyphRun> {
     let mut p = Presentation::default();

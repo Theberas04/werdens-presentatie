@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build and package DeckCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package Werdens Presentatie for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
-#   $DIST/deckcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/deckcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/deckcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/deckcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/deckcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/werdenspresentatie-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/werdenspresentatie-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/werdenspresentatie-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/werdenspresentatie-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/werdenspresentatie-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 #
@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../common.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../common.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.deckcraft
+APP_ID=nl.werdensmedia.werdenspresentatie
 
 verify_sha256() {
   local expected="$1"
@@ -49,27 +49,27 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export DECKCRAFT_MAINTAINER="${DECKCRAFT_MAINTAINER:-DeckCraft maintainers <deckcraft@storyteller.ai>}"
+export WERDENSPRESENTATIE_MAINTAINER="${WERDENSPRESENTATIE_MAINTAINER:-Werdens Presentatie maintainers <werdenspresentatie@werdens.nl>}"
 IS_NIGHTLY=0
-if [[ "${DECKCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
+if [[ "${WERDENSPRESENTATIE_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
-  export DECKCRAFT_BUILD_CHANNEL=nightly-v1
-  export DECKCRAFT_OVERRIDE_VERSION="$VERSION"
+  export WERDENSPRESENTATIE_BUILD_CHANNEL=nightly-v1
+  export WERDENSPRESENTATIE_OVERRIDE_VERSION="$VERSION"
 fi
-BASENAME="deckcraft-$VERSION-linux-$ARCH"
+BASENAME="werdenspresentatie-$VERSION-linux-$ARCH"
 
 if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   echo "error: --arch-tar-dir is only for Nightly builds" >&2
   exit 2
 fi
 
-echo "==> DeckCraft $VERSION for Linux $ARCH ($FORMATS, channel=${DECKCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> Werdens Presentatie $VERSION for Linux $ARCH ($FORMATS, channel=${WERDENSPRESENTATIE_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   if [[ -n "${CROSS_TARGET:-}" ]]; then
-    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli --target "$CROSS_TARGET")
+    (cd "$ROOT" && cargo build --release --locked -p werdenspresentatie -p werdenspresentatie-cli --target "$CROSS_TARGET")
   else
-    (cd "$ROOT" && cargo build --release --locked -p deckcraft -p deckcraft-cli)
+    (cd "$ROOT" && cargo build --release --locked -p werdenspresentatie -p werdenspresentatie-cli)
   fi
 fi
 BIN="$CARGO_TARGET_DIR/${CROSS_TARGET:+$CROSS_TARGET/}release"
@@ -78,23 +78,23 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/deckcraft" "$STAGE/usr/bin/deckcraft"
-install -Dm755 "$BIN/deckcraft-cli" "$STAGE/usr/bin/deckcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/deckcraft" "$STAGE/usr/bin/deckcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/werdenspresentatie" "$STAGE/usr/bin/werdenspresentatie"
+install -Dm755 "$BIN/werdenspresentatie-cli" "$STAGE/usr/bin/werdenspresentatie-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/werdenspresentatie" "$STAGE/usr/bin/werdenspresentatie-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.deckcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=nl.werdensmedia.werdenspresentatie.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
 install -Dm644 "$HERE/$APP_ID.mime.xml" "$STAGE/usr/share/mime/packages/$APP_ID.xml"
 mkdir -p "$STAGE/usr/share/metainfo"
-sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$DECKCRAFT_BUILD_DATE/g" \
+sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$WERDENSPRESENTATIE_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/deckcraft"
-copy_docs "$STAGE/usr/share/doc/deckcraft"
+mkdir -p "$STAGE/usr/share/doc/werdenspresentatie"
+copy_docs "$STAGE/usr/share/doc/werdenspresentatie"
 
 if command -v desktop-file-validate >/dev/null; then
   desktop-file-validate "$STAGE/usr/share/applications/$APP_ID.desktop"
@@ -113,15 +113,15 @@ if has tar; then
   mkdir -p "$WORK/tar"
   cp -R "$STAGE/usr" "$WORK/tar/$BASENAME"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
-    # An unpacked nightly tree is isolated too: bin/deckcraft-nightly starts the GUI (here
-    # bin/deckcraft-bin), because the binary alone refuses to run without a launch profile.
-    install -Dm755 "$WORK/tar/$BASENAME/bin/deckcraft" "$WORK/tar/$BASENAME/bin/deckcraft-bin"
-    rm -f "$WORK/tar/$BASENAME/bin/deckcraft"
-    install -Dm755 "$HERE/nightly-package-launch.sh" "$WORK/tar/$BASENAME/bin/deckcraft-nightly"
+    # An unpacked nightly tree is isolated too: bin/werdenspresentatie-nightly starts the GUI (here
+    # bin/werdenspresentatie-bin), because the binary alone refuses to run without a launch profile.
+    install -Dm755 "$WORK/tar/$BASENAME/bin/werdenspresentatie" "$WORK/tar/$BASENAME/bin/werdenspresentatie-bin"
+    rm -f "$WORK/tar/$BASENAME/bin/werdenspresentatie"
+    install -Dm755 "$HERE/nightly-package-launch.sh" "$WORK/tar/$BASENAME/bin/werdenspresentatie-nightly"
     TAR_DESK="$WORK/tar/$BASENAME/share/applications/$APP_ID.desktop"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=deckcraft-nightly\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
-        -e "s|^Name=DeckCraft$|Name=DeckCraft Nightly|" \
+    sed -e "s#^Exec=werdenspresentatie\([[:space:]]\|$\)#Exec=werdenspresentatie-nightly\1#" \
+        -e "s|^TryExec=werdenspresentatie$|TryExec=werdenspresentatie-nightly|" \
+        -e "s|^Name=Werdens Presentatie$|Name=Werdens Presentatie Nightly|" \
         -e '/^MimeType=/d' \
         "$TAR_DESK" >"$TAR_DESK.tmp"
     mv "$TAR_DESK.tmp" "$TAR_DESK"
@@ -131,8 +131,8 @@ if has tar; then
 fi
 
 # The Arch handoff keeps the same basename as the plain tarball in a separate directory. It is
-# built from the staged tree, not from the nightly tar beside it (whose bin/deckcraft is already
-# the launcher and whose bin/deckcraft-bin is the GUI).
+# built from the staged tree, not from the nightly tar beside it (whose bin/werdenspresentatie is already
+# the launcher and whose bin/werdenspresentatie-bin is the GUI).
 if [[ -n "$ARCH_TAR_DIR" ]]; then
   mkdir -p "$ARCH_TAR_DIR"
   if [[ "$(cd "$ARCH_TAR_DIR" && pwd -P)" == "$(cd "$DIST" && pwd -P)" ]]; then
@@ -148,40 +148,40 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="deckcraft"
-  export NFPM_BIN="deckcraft"
-  export NFPM_CLI="deckcraft-cli"
+  export NFPM_NAME="werdenspresentatie"
+  export NFPM_BIN="werdenspresentatie"
+  export NFPM_CLI="werdenspresentatie-cli"
   NFPM_DESK_ID="$APP_ID"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/deckcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/werdenspresentatie-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
-    export NFPM_NAME="deckcraft-nightly"
-    export NFPM_BIN="deckcraft-nightly"
-    export NFPM_CLI="deckcraft-nightly-cli"
+    export NFPM_NAME="werdenspresentatie-nightly"
+    export NFPM_BIN="werdenspresentatie-nightly"
+    export NFPM_CLI="werdenspresentatie-nightly-cli"
     NFPM_DESK_ID="$NIGHTLY_DESK_ID"
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    # The GUI keeps its name under /usr/lib; /usr/bin/deckcraft-nightly is the launcher, whose
+    # The GUI keeps its name under /usr/lib; /usr/bin/werdenspresentatie-nightly is the launcher, whose
     # /usr/bin gate is what reaches that fixed path (the same file as the tar and AppImage use).
-    install -Dm755 "$NFPM_STAGE/usr/bin/deckcraft" "$NFPM_STAGE/usr/lib/deckcraft-nightly/deckcraft"
+    install -Dm755 "$NFPM_STAGE/usr/bin/werdenspresentatie" "$NFPM_STAGE/usr/lib/werdenspresentatie-nightly/werdenspresentatie"
     install -Dm755 "$HERE/nightly-package-launch.sh" "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/deckcraft"
-    mv "$NFPM_STAGE/usr/bin/deckcraft-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
-    mv "$NFPM_STAGE/usr/share/doc/deckcraft" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=$NFPM_BIN|" \
+    rm -f "$NFPM_STAGE/usr/bin/werdenspresentatie"
+    mv "$NFPM_STAGE/usr/bin/werdenspresentatie-cli" "$NFPM_STAGE/usr/bin/$NFPM_CLI"
+    mv "$NFPM_STAGE/usr/share/doc/werdenspresentatie" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=werdenspresentatie\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=werdenspresentatie$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=DeckCraft$|Name=DeckCraft Nightly|" \
+        -e "s|^Name=Werdens Presentatie$|Name=Werdens Presentatie Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>DeckCraft</name>|<name>DeckCraft Nightly</name>|g" \
+        -e "s|<name>Werdens Presentatie</name>|<name>Werdens Presentatie Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
-        -e "s|<binary>deckcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
+        -e "s|<binary>werdenspresentatie</binary>|<binary>$NFPM_BIN</binary>|g" \
         -e '/<mediatype>/d' \
         "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml" >"$NFPM_STAGE/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
@@ -224,28 +224,28 @@ if has appimage; then
     echo "no pinned AppImage runtime for $ARCH; build the AppImage on x86_64 or aarch64" >&2
     exit 2
   fi
-  APPDIR="$WORK/DeckCraft.AppDir"
+  APPDIR="$WORK/Werdens Presentatie.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     # Not a symlink: the nightly AppImage starts the app with its launch profile, so an AppImage
-    # run is isolated like the distro package even without the ArtCraft Launcher. The GUI takes
+    # run is isolated like the distro package even without the Werdens Media Launcher. The GUI takes
     # the name the launcher looks for, and the entry names the launcher for integrations that
     # read it.
-    install -Dm755 "$APPDIR/usr/bin/deckcraft" "$APPDIR/usr/bin/deckcraft-bin"
-    rm -f "$APPDIR/usr/bin/deckcraft"
+    install -Dm755 "$APPDIR/usr/bin/werdenspresentatie" "$APPDIR/usr/bin/werdenspresentatie-bin"
+    rm -f "$APPDIR/usr/bin/werdenspresentatie"
     install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/AppRun"
-    install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/usr/bin/deckcraft-nightly"
+    install -Dm755 "$HERE/nightly-package-launch.sh" "$APPDIR/usr/bin/werdenspresentatie-nightly"
   else
-    ln -s usr/bin/deckcraft "$APPDIR/AppRun"
+    ln -s usr/bin/werdenspresentatie "$APPDIR/AppRun"
   fi
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/deckcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/werdenspresentatie-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
-    sed -e "s#^Exec=deckcraft\([[:space:]]\|$\)#Exec=deckcraft-nightly\1#" \
-        -e "s|^TryExec=deckcraft$|TryExec=deckcraft-nightly|" \
+    sed -e "s#^Exec=werdenspresentatie\([[:space:]]\|$\)#Exec=werdenspresentatie-nightly\1#" \
+        -e "s|^TryExec=werdenspresentatie$|TryExec=werdenspresentatie-nightly|" \
         -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=DeckCraft$|Name=DeckCraft Nightly|" \
+        -e "s|^Name=Werdens Presentatie$|Name=Werdens Presentatie Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
@@ -299,15 +299,15 @@ if has appimage; then
   # fetch only the blocks that changed in a newer release, through the .zsync published next to
   # each AppImage on GitHub Releases. `latest` is the newest published release that is not a
   # pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/deckcraft}"
+  REPO="${GITHUB_REPOSITORY:-Theberas04/werdenspresentatie}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|deckcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|werdenspresentatie-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   else
     # Nightly releases are GitHub pre-releases (`latest` only selects stable releases), so point
     # zsync update metadata at `latest-pre` using the same asset naming pattern as `BASENAME`.
-    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|deckcraft-*-linux-$ARCH.AppImage.zsync"
+    UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest-pre|werdenspresentatie-*-linux-$ARCH.AppImage.zsync"
     UPDATE_ARGS=(-u "$UPDATE_INFO")
   fi
   # Extract-and-run: works without FUSE (containers, CI). The output embeds the static runtime,
@@ -323,9 +323,9 @@ if has appimage; then
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/deckcraft-cli" --version
+  "$STAGE/usr/bin/werdenspresentatie-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
-  "$EMULATOR" "$STAGE/usr/bin/deckcraft-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/werdenspresentatie-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

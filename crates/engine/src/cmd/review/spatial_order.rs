@@ -1,7 +1,7 @@
-use deckcraft_geom::Rect;
-use deckcraft_model::resolve::{self, Ctx};
-use deckcraft_model::text::{TextBody, TextDir};
-use deckcraft_model::{Shape, ShapeKind};
+use werdenspresentatie_geom::Rect;
+use werdenspresentatie_model::resolve::{self, Ctx};
+use werdenspresentatie_model::text::{TextBody, TextDir};
+use werdenspresentatie_model::{Shape, ShapeKind};
 
 pub(super) const ISSUE: &str = "Check reading order: text boxes are out of visual order";
 
@@ -32,7 +32,7 @@ pub(super) fn first_out_of_order<'a>(ctx: &Ctx, shapes: &'a [Shape]) -> Option<&
             return None;
         }
         // A drawn camera turn can move the box outside these planar bounds.
-        if deckcraft_render::camera_turn(ctx, shape, transform.w, transform.h).is_some() {
+        if werdenspresentatie_render::camera_turn(ctx, shape, transform.w, transform.h).is_some() {
             return None;
         }
         cohort.push(shape);
@@ -100,8 +100,8 @@ fn strip_order(bounds: &[Rect], horizontal: bool) -> Option<Vec<usize>> {
 mod tests {
     use std::sync::Arc;
 
-    use deckcraft_geom::Rect;
-    use deckcraft_model::resolve::{self, Ctx};
+    use werdenspresentatie_geom::Rect;
+    use werdenspresentatie_model::resolve::{self, Ctx};
     use serde_json::{Value, json};
 
     use super::ISSUE;
@@ -228,7 +228,7 @@ mod tests {
                 let shape = slide.shapes.iter().find(|shape| u64::from(shape.id.0) == id).unwrap();
                 let x = resolve::xfrm(&ctx, shape);
                 assert_eq!((x.w, x.h, x.rot), (90.0, 200.0, 0.0));
-                let camera = deckcraft_render::camera_turn(&ctx, shape, x.w, x.h).unwrap();
+                let camera = werdenspresentatie_render::camera_turn(&ctx, shape, x.w, x.h).unwrap();
                 (x.affine() * camera).transform_rect_bbox(Rect::new(0.0, 0.0, x.w, x.h))
             });
             assert!(left.x0 < right.x1 && right.x0 < left.x1 && left.y0 < right.y1 && right.y0 < left.y1);

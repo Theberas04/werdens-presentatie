@@ -7,7 +7,7 @@ use craft::ui::contract::{Bind, Show as _, ShowContainer as _};
 use craft::ui::dialog::BlockingOverlay;
 use craft::ui::display::{Shade, Text};
 #[cfg(not(target_arch = "wasm32"))]
-use deckcraft_engine::cmd::file::LoadedFile;
+use werdenspresentatie_engine::cmd::file::LoadedFile;
 
 /// A presentation whose read has not yet been adopted.
 pub struct Opening {
@@ -171,10 +171,10 @@ impl OpeningJobs {
         self.next_key = key;
         let path = path.to_owned();
         let host = host.clone();
-        let roots = deckcraft_engine::file_access::current();
+        let roots = werdenspresentatie_engine::file_access::current();
         self.queue.submit(key, craft::host::queue::Priority::VISIBLE, move |_| {
-            deckcraft_engine::file_access::confine(roots.as_ref(), || {
-                deckcraft_engine::cmd::file::read_presentation_file_with(
+            werdenspresentatie_engine::file_access::confine(roots.as_ref(), || {
+                werdenspresentatie_engine::cmd::file::read_presentation_file_with(
                     &path,
                     |path| host.files().read_metadata(std::path::Path::new(path)).map_err(|error| error.to_string()),
                     |path| host.files().read(std::path::Path::new(path)).map_err(|error| error.to_string()),
@@ -194,7 +194,7 @@ mod tests {
     use crate::test_harness::{harness, harness_with};
     use craft::host::ScriptedFiles;
     use craft::host::queue::{JobQueue, QueueOptions};
-    use deckcraft_engine::Session;
+    use werdenspresentatie_engine::Session;
     use egui::accesskit::Role;
     use egui_kittest::kittest::{NodeT as _, Queryable};
     use std::sync::Arc;
@@ -233,7 +233,7 @@ mod tests {
     #[test]
     fn opens_in_the_background_and_adds_the_document() {
         let slides = 3;
-        let (path, bytes) = saved_as("ok.deckcraft", slides);
+        let (path, bytes) = saved_as("ok.werdenspresentatie", slides);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -260,7 +260,7 @@ mod tests {
     /// a fresh copy from disk.
     #[test]
     fn opening_an_open_file_shows_it_with_its_edits() {
-        let (path, bytes) = saved_as("reopen.deckcraft", 2);
+        let (path, bytes) = saved_as("reopen.werdenspresentatie", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -288,7 +288,7 @@ mod tests {
     /// nor the active document changed.
     #[test]
     fn reopening_the_active_presentation_closes_the_file_view() {
-        let (path, bytes) = saved_as("reopen-active.deckcraft", 2);
+        let (path, bytes) = saved_as("reopen-active.werdenspresentatie", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::new(), files);
         inline_jobs(&mut h);
@@ -309,15 +309,15 @@ mod tests {
     fn failed_recent_open_keeps_home_visible() {
         use crate::backstage::Page;
 
-        let missing = "/deckcraft-tests/2865/unavailable.deckcraft";
-        let (other, bytes) = saved_as("other.deckcraft", 2);
+        let missing = "/werdenspresentatie-tests/2865/unavailable.werdenspresentatie";
+        let (other, bytes) = saved_as("other.werdenspresentatie", 2);
         let mut h = scripted(Session::with_new(), Arc::new(ScriptedFiles::new().with_file(&other, bytes)));
         inline_jobs(&mut h);
         let before = h.state().docs_key();
         h.state_mut().ui.recent = vec![missing.to_owned(), other.clone()];
         h.state_mut().open_backstage(Page::Home);
         h.run_steps(3);
-        recent_row(&h, "unavailable.deckcraft").click();
+        recent_row(&h, "unavailable.werdenspresentatie").click();
         h.run_steps(3);
         assert_eq!(h.state().opening.as_ref().map(|o| o.path.as_str()), Some(missing));
         let while_pending = h.state().backstage_open();
@@ -332,7 +332,7 @@ mod tests {
                 .toast
                 .title
                 .as_ref()
-                .is_some_and(|title| title.as_str().contains("unavailable.deckcraft")))
+                .is_some_and(|title| title.as_str().contains("unavailable.werdenspresentatie")))
         );
         let after_error = h.query_by_role_and_label(Role::Group, "File view").is_some();
         assert_eq!((while_pending, after_error), (true, true), "Home stays visible during the read and after the error");
@@ -342,14 +342,14 @@ mod tests {
     fn cancelled_recent_open_keeps_the_open_page() {
         use crate::backstage::Page;
 
-        let (path, bytes) = saved_as("cancel-recent.deckcraft", 2);
+        let (path, bytes) = saved_as("cancel-recent.werdenspresentatie", 2);
         let mut h = scripted(Session::with_new(), Arc::new(ScriptedFiles::new().with_file(&path, bytes)));
         inline_jobs(&mut h);
         let before = h.state().docs_key();
         h.state_mut().ui.recent = vec![path.clone()];
         h.state_mut().open_backstage(Page::Open);
         h.run_steps(3);
-        recent_row(&h, "cancel-recent.deckcraft").focus();
+        recent_row(&h, "cancel-recent.werdenspresentatie").focus();
         h.run_steps(1);
         h.key_press(egui::Key::Enter);
         h.run_steps(3);
@@ -364,7 +364,7 @@ mod tests {
 
     #[test]
     fn cancel_drops_the_result() {
-        let (path, bytes) = saved_as("cancel.deckcraft", 2);
+        let (path, bytes) = saved_as("cancel.werdenspresentatie", 2);
         let files = Arc::new(ScriptedFiles::new().with_file(&path, bytes));
         let mut h = scripted(Session::with_new(), files);
         inline_jobs(&mut h);
@@ -417,9 +417,9 @@ mod tests {
         for _ in 1..slides {
             s.execute("slide.new", &serde_json::json!({})).unwrap();
         }
-        let path = std::env::temp_dir().join(format!("deckcraft-opening-{}", std::process::id())).join(file);
+        let path = std::env::temp_dir().join(format!("werdenspresentatie-opening-{}", std::process::id())).join(file);
         let format = path.extension().unwrap().to_string_lossy().to_ascii_lowercase();
-        let bytes = deckcraft_engine::cmd::file::save_bytes(&s.active().unwrap().doc, &format).unwrap();
+        let bytes = werdenspresentatie_engine::cmd::file::save_bytes(&s.active().unwrap().doc, &format).unwrap();
         (path.to_string_lossy().into_owned(), bytes)
     }
 

@@ -17,7 +17,7 @@ from nightly_paths import OwnedBuildRoot
 
 MAX_TEMPLATE_BYTES = 256 * 1024
 
-IDENTIFIER = "ai.storyteller.deckcraft.nightly"
+IDENTIFIER = "nl.werdensmedia.werdenspresentatie.nightly"
 ASSOCIATIONS = ("CFBundleDocumentTypes", "CFBundleURLTypes", "UTExportedTypeDeclarations", "UTImportedTypeDeclarations")
 VERSION = re.compile(r"([0-9]+\.[0-9]+\.[0-9]+)-nightly\.([0-9]{8})\.[0-9]+\.[0-9]+\.g([0-9a-f]{12})\Z")
 
@@ -33,15 +33,15 @@ def render(template: bytes, version: str, commit: str) -> bytes:
     for key in ASSOCIATIONS:
         data.pop(key, None)
     data.update(
-        CFBundleDisplayName="DeckCraft Nightly",
-        CFBundleName="DeckCraft Nightly",
+        CFBundleDisplayName="Werdens Presentatie Nightly",
+        CFBundleName="Werdens Presentatie Nightly",
         CFBundleIdentifier=IDENTIFIER,
-        CFBundleExecutable="DeckCraft",
-        CFBundleIconFile="deckcraft-nightly",
+        CFBundleExecutable="Werdens Presentatie",
+        CFBundleIconFile="werdenspresentatie-nightly",
         CFBundleShortVersionString=match[1],
         CFBundleVersion=match[1],
-        DeckCraftVersion=version,
-        DeckCraftBuildCommit=commit,
+        Werdens PresentatieVersion=version,
+        Werdens PresentatieBuildCommit=commit,
     )
     return plistlib.dumps(data, fmt=plistlib.FMT_XML, sort_keys=False)
 

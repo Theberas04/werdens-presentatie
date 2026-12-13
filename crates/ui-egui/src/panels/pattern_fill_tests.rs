@@ -1,9 +1,9 @@
 //! Pattern edits preserve colour references in both fill hosts.
 
-use deckcraft_color::Rgba;
-use deckcraft_engine::Session;
-use deckcraft_model::style::PatternFill;
-use deckcraft_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
+use werdenspresentatie_color::Rgba;
+use werdenspresentatie_engine::Session;
+use werdenspresentatie_model::style::PatternFill;
+use werdenspresentatie_model::{Background, ColorBase, ColorRef, Fill, ShapeId};
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers};
 use egui_kittest::Harness;

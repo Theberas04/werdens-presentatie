@@ -5,8 +5,8 @@ use craft::ui::canvas::{CanvasSpace, Guide, GuideKey, GuideLine};
 use craft::ui::canvas_controls::{CanvasGrid, GridCrowding, GuideReadout, Guides};
 use craft::ui::contract::{Bind, Show as _};
 use craft::ui::style::DataColor;
-use deckcraft_engine::ToolKind;
-use deckcraft_model::DrawGuide;
+use werdenspresentatie_engine::ToolKind;
+use werdenspresentatie_model::DrawGuide;
 use serde_json::json;
 
 use crate::SlideApp;

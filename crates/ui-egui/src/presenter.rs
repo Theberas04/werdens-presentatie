@@ -47,7 +47,7 @@ pub struct Snapshot {
     pub total: usize,
     pub ended: bool,
     /// Rich speaker notes of the displayed slide.
-    pub notes: deckcraft_model::TextBody,
+    pub notes: werdenspresentatie_model::TextBody,
     /// Audience timer duration in seconds.
     pub elapsed: f64,
     pub paused: bool,
@@ -223,7 +223,7 @@ mod tests {
             slide: 0,
             total: 2,
             ended: false,
-            notes: deckcraft_model::TextBody::default(),
+            notes: werdenspresentatie_model::TextBody::default(),
             elapsed: 0.0,
             paused: false,
             notes_px: 18.0,

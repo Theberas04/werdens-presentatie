@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <?ifndef HasCraftFontLicences ?>
+  <?define HasCraftFontLicences=0 ?>
+  <?endif?>
+  <Package Name="Werdens Presentatie" Manufacturer="Learning Machines LLC" Version="$(var.Version)" UpgradeCode="6F9C69E7-7825-40D2-BF26-C274DA676425" Scope="perUserOrMachine" Compressed="yes" Language="1033">
+    <SummaryInformation Description="Werdens Presentatie presentations and slide shows" Manufacturer="Learning Machines LLC" />
+    <?include $(sys.SOURCEFILEDIR)install-policy.wxi?>
+    <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
+         (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of Werdens Presentatie is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="WerdenspresentatieIcon.ico" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="WerdenspresentatieIcon.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Theberas04/werdens-presentatie" />
+    <Property Id="ARPURLUPDATEINFO" Value="https://github.com/Theberas04/werdens-presentatie" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Theberas04/werdens-presentatie" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="CraftSuiteFolder" Name="Werdens Media">
+        <Directory Id="INSTALLFOLDER" Name="Werdens Presentatie" />
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder" />
+
+    <Feature Id="Main" Title="Werdens Presentatie" Level="1">
+      <?if $(var.HasCraftFontLicences) = 1 ?>
+      <ComponentGroupRef Id="CraftFontLicences" />
+      <?endif?>
+      <ComponentGroupRef Id="WerdenspresentatieFiles" />
+    </Feature>
+  <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" Condition="NOT Installed" />
+    </UI>
+  </Package>
+
+  <Fragment>
+    <?if $(var.HasCraftFontLicences) = 1 ?>
+    <ComponentGroup Id="CraftFontLicences" Directory="INSTALLFOLDER">
+      <Files Include="$(var.DocsDir)\**" />
+    </ComponentGroup>
+    <?endif?>
+    <ComponentGroup Id="WerdenspresentatieFiles" Directory="INSTALLFOLDER">
+      <Component Id="WerdenspresentatieApp" Guid="D87EA444-41A4-4C19-922E-66D1A29461FF">
+        <File Id="WerdenspresentatieNotice" Source="$(var.BinDir)\NOTICE" KeyPath="no" />
+        <File Id="WerdenspresentatieExe" Source="$(var.BinDir)\werdenspresentatie.exe" KeyPath="yes">
+          <!-- No Icon here, so the shortcut shows the icon embedded in werdenspresentatie.exe (build.rs). An
+               MSI Icon is cached under %APPDATA%\Microsoft\Installer\{ProductCode}\, and every
+               update is a major upgrade with a new ProductCode that deletes the old folder. A
+               taskbar pin is a copy of this shortcut that the update never touches, so it kept
+               pointing at the deleted file and lost its icon (#1114). The exe's path survives
+               updates; the shortcut is not advertised, so it targets that path and its icon is the
+               exe's own. The Icon above stays for ARPPRODUCTICON (Apps and features). -->
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Werdens Presentatie" Description="Werdens Presentatie presentations and slide shows" WorkingDirectory="INSTALLFOLDER" Advertise="no" />
+        </File>
+
+        <!-- .werdenspresentatie: Werdens Presentatie's own format. -->
+        <ProgId Id="Werdens Presentatie.Presentation" Description="Werdens Presentatie Presentation" Icon="WerdenspresentatieExe" IconIndex="0">
+          <Extension Id="werdenspresentatie" ContentType="application/x-werdenspresentatie">
+            <Verb Id="open" Command="Open" TargetFile="WerdenspresentatieExe" Argument="&quot;%1&quot;" />
+          </Extension>
+        </ProgId>
+
+        <!-- "Open with" for PowerPoint formats, without becoming the default. -->
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe" Name="FriendlyAppName" Value="Werdens Presentatie" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\shell\open\command" Value="&quot;[#WerdenspresentatieExe]&quot; &quot;%1&quot;" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".werdenspresentatie" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".pptx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".potx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".ppsx" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".ppt" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".pot" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\Applications\werdenspresentatie.exe\SupportedTypes" Name=".pps" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.pptx\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.potx\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.ppsx\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.ppt\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.pot\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+        <RegistryValue Root="HKMU" Key="Software\Classes\.pps\OpenWithProgids" Name="Werdens Presentatie.Presentation" Value="" Type="string" />
+
+        <RegistryValue Root="HKMU" Key="Software\Microsoft\Windows\CurrentVersion\App Paths\werdenspresentatie.exe" Value="[#WerdenspresentatieExe]" Type="string" />
+      <RegistryValue Root="HKMU" Key="Software\Werdens Presentatie" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+      </Component>
+
+      <Component Id="WerdenspresentatieCli">
+        <File Id="WerdenspresentatieCliExe" Source="$(var.BinDir)\werdenspresentatie-cli.exe" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+  </Fragment>
+</Wix>
